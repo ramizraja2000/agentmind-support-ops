@@ -66,7 +66,7 @@ def run_tool(name: str, arguments: dict) -> tuple[str, str | None]:
             return json.dumps({"error": "A reason is required. Ask the customer why they want a refund."}), None
         req = request_refund(arguments["order_id"], float(arguments["amount"]), reason)
         customer_message = {
-            "auto_approved": "Your refund has been approved and will be processed.",
+            "auto_approved": "Your refund request has been approved.",
             "pending_approval": "Your refund request is waiting for a person to review it. We will contact you once it is decided.",
             "denied_invalid": f"Your refund could not be approved: {req.note}.",
         }.get(req.status, req.note)
