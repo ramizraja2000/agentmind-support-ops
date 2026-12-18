@@ -5,14 +5,14 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
 from support_ops.chunking import chunk_document
+from support_ops.config import EMBED_MODEL, OLLAMA_BASE_URL
 
 DOCS_DIR = Path("data/docs")
 STORE_DIR = Path("qdrant_store")  # local Qdrant database, kept on disk
 COLLECTION = "support_docs"
-EMBED_MODEL = "nomic-embed-text"  # local Ollama model, 768 dimensions
-VECTOR_SIZE = 768
+VECTOR_SIZE = 768  # matches nomic-embed-text
 
-_embedder = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+_embedder = OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
 
 
 def embed(texts: list[str]) -> list[list[float]]:

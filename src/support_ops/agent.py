@@ -4,12 +4,13 @@ import re
 from openai import OpenAI
 
 from support_ops.approval import request_refund
+from support_ops.config import CHAT_MODEL, OLLAMA_BASE_URL
 from support_ops.guardrails import BLOCKED_REPLIES, check_message
 from support_ops.search import search
 from support_ops.tools import get_order
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-MODEL = "llama3.2:3b"
+client = OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
+MODEL = CHAT_MODEL
 MAX_STEPS = 5  # hard limit so the loop cannot run forever
 ORDER_ID = re.compile(r"\b[A-Za-z]-\d{3}\b")
 

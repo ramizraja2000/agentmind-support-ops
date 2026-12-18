@@ -2,10 +2,11 @@ import sys
 
 from openai import OpenAI
 
+from support_ops.config import CHAT_MODEL, OLLAMA_BASE_URL
 from support_ops.search import search
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-MODEL = "llama3.2:3b"
+client = OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
+MODEL = CHAT_MODEL
 
 INSTRUCTIONS = """You answer customer questions using only the excerpts provided.
 Rules:
