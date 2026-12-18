@@ -118,3 +118,19 @@
 
 \- Sample is small (15): one ticket is about 7 percentage points, so treat the numbers as indicative, not precise.
 
+
+
+\## Retrieval run 1
+
+
+
+\## Retrieval run 2: harder set (20 questions)
+
+\- Vector: recall@1 85%, recall@3 100%
+
+\- Hybrid: recall@1 60%, recall@3 90%
+
+\- Finding: on harder questions, hybrid is worse. Keyword matching picked the wrong sections.
+
+\- Decision: use vector search as the default.
+
