@@ -280,3 +280,15 @@
 
 \- Same behavior as the command-line agent, so the web layer adds no changes to answers.
 
+
+
+\## MCP server check (MCP Inspector)
+
+\- Server: src/support\_ops/mcp\_server.py, FastMCP from mcp 1.x (pinned with "mcp<2")
+
+\- Tools listed: lookup\_order, search\_help\_docs
+
+\- lookup\_order("A-102") returned order details, charged\_twice true. OK.
+
+\- search\_help\_docs("how do I get my money back") returned two sections. Same ranking as local search, so the weak top result is the known vector-search behavior, not a new fault. OK.
+
