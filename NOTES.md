@@ -216,3 +216,25 @@
 
 \- Known issue: get\_order runs twice for some orders (code lookup, then a repeat call). Not fixed.
 
+
+
+\## Agent run 5-6: single lookup, scoped search instruction (development set)
+
+\- Single lookup in code: get\_order now runs once per order. Fixed the duplicate call.
+
+\- Score dropped to 7/10 on answer content after removing get\_order from the model's tools.
+
+\- Instruction change to scope search\_docs did not help (7/10 again).
+
+\- Causes:
+
+&#x20; 1. Weather question still triggers search\_docs, despite the instruction. Real issue.
+
+&#x20; 2. A-103 and A-999 answers are correct but use different wording from the expected phrase. Test wording issue.
+
+&#x20; 3. Weather refusal is correct but says "I don't have information" instead of "Don't know". Test wording issue.
+
+\- Decision: stop tuning on the 10 development cases. Keep the current code (single lookup, scoped instruction). Record the 7/10 honestly.
+
+\- Next: build agent checks that are exact pass/fail, not wording-dependent, for Module 4 (approval gate).
+
