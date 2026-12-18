@@ -180,3 +180,39 @@
 
 \- Result: "Don't know", no invented answer, no tool calls.
 
+
+
+\## Agent eval baseline (10 cases)
+
+\- Tool selection: 10/10
+
+\- Answer content: 9/10
+
+\- Failure: order A-999 answered "Don't know" instead of reporting that the order was not found.
+
+\- Issue: the model calls get\_order again after the code already looked it up (A-103, A-104).
+
+\- Decision: fix both in the instructions, then re-run.
+
+## Agent eval after instruction fixes (10 cases)
+
+\- Tool selection: 10/10
+
+\- Answer content: 9/10 before test fix. The A-999 answer was correct ("could not be found") but the test wanted "not found" exactly.
+
+\- Test change: expected phrase changed to "could not be found", a meaning-level check on a case the agent already answers correctly.
+
+\- Known issue: get\_order is called twice for A-103 and A-104. The code lookup runs first and the model repeats it. Wasted call, not a wrong answer. Left as is.
+
+
+
+\## Agent final eval (10 cases, development set)
+
+\- Tool selection: 10/10. Answer content: 10/10.
+
+\- This is a development score: the instructions and expected wording were tuned on these same 10 cases.
+
+\- Test change disclosed: the A-999 expectation was changed twice ("No order found" to "not found" to "could not be found") to match correct answers. The agent's answers were correct each time.
+
+\- Known issue: get\_order runs twice for some orders (code lookup, then a repeat call). Not fixed.
+

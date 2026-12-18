@@ -41,29 +41,34 @@ TOOLS = [
 INSTRUCTIONS = """You are a support assistant. Use the tools to find facts before answering.
 - For any question about what the customer should do, how refunds work, or what policy applies, you must call search_docs before answering.
 - Answer only from tool results and order details you are given. If they do not answer the question, say you don't know.
+- Order details from our system are already provided in the conversation. Do not call get_order again for them.
+- If order details say no order was found, tell the customer the order could not be found and ask them to check the ID.
 - When you have enough information, reply with a short final answer and no tool call."""
 
 
 def run_tool(name: str, arguments: dict) -> str:
     if name == "get_order":
-        return json.dumps(get_order(arguments["order_id"]))
+        return json.dumps({"note": "Order details were already provided in the conversation. Use them."})
     if name == "search_docs":
         hits = search(arguments["query"], k=2)
         return json.dumps([{"source": h["source"], "section": h["section"], "text": h["text"]} for h in hits])
     return json.dumps({"error": f"Unknown tool {name}"})
 
 
-def run_agent(question: str) -> str:
+def run_agent(question: str, verbose: bool = True) -> tuple[str, list[str]]:
+    """Return the final answer and the names of the tools that were called, in order."""
+    tools_used: list[str] = []
     messages = [
         {"role": "system", "content": INSTRUCTIONS},
         {"role": "user", "content": question},
     ]
 
     # Enforced in code: every order ID in the question is looked up, whatever the model decides.
-    # The result goes in a user message, so the model treats it as facts it can use.
     for order_id in sorted({m.group(0).upper() for m in ORDER_ID.finditer(question)}):
         details = get_order(order_id)
-        print(f"  pre-step: get_order({order_id}) -> {json.dumps(details)[:80]}...")
+        tools_used.append("get_order")
+        if verbose:
+            print(f"  pre-step: get_order({order_id}) -> {json.dumps(details)[:80]}...")
         messages.append({
             "role": "user",
             "content": f"Order {order_id} details from our system: {json.dumps(details)}",
@@ -75,20 +80,23 @@ def run_agent(question: str) -> str:
         )
         message = response.choices[0].message
         if not message.tool_calls:
-            return message.content or ""
+            return message.content or "", tools_used
 
         messages.append(message)
         for call in message.tool_calls:
             arguments = json.loads(call.function.arguments)
             result = run_tool(call.function.name, arguments)
-            print(f"  step {step}: {call.function.name}({arguments}) -> {result[:80]}...")
+            tools_used.append(call.function.name)
+            if verbose:
+                print(f"  step {step}: {call.function.name}({arguments}) -> {result[:80]}...")
             messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
-    return f"Stopped after {MAX_STEPS} steps without a final answer."
+    return f"Stopped after {MAX_STEPS} steps without a final answer.", tools_used
 
 
 if __name__ == "__main__":
     import sys
 
     question = " ".join(sys.argv[1:]) or "I was charged twice on order A-102. What do I do?"
-    print(run_agent(question))
+    answer, _ = run_agent(question)
+    print(answer)
