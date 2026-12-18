@@ -1,0 +1,15 @@
+{"ticket": "I got charged for a plan I downgraded from last month.", "category": "billing", "priority": "high"}
+{"ticket": "Where can I find my receipt for the March payment?", "category": "billing", "priority": "low"}
+{"ticket": "Our CSV import keeps timing out on files over 5 MB.", "category": "technical", "priority": "medium"}
+{"ticket": "The homepage returns a 503 error for our whole company right now.", "category": "technical", "priority": "high"}
+{"ticket": "How do I turn on two-factor authentication for my account?", "category": "account", "priority": "low"}
+{"ticket": "I want to change the name on my account from Jon to John.", "category": "account", "priority": "low"}
+{"ticket": "Someone changed our company's admin password without our permission.", "category": "account", "priority": "high"}
+{"ticket": "My password works on the website but the mobile app keeps saying it is wrong.", "category": "account", "priority": "medium"}
+{"ticket": "Thanks, your team fixed my issue quickly!", "category": "other", "priority": "low"}
+{"ticket": "Do you offer training sessions for new staff?", "category": "other", "priority": "low"}
+{"ticket": "Reports load, but the chart colors look wrong on my screen.", "category": "technical", "priority": "low"}
+{"ticket": "We were double-billed for last week's order and need it corrected before Friday's month-end close.", "category": "billing", "priority": "high"}
+{"ticket": "Please update the billing contact on our invoices to finance@company.com.", "category": "billing", "priority": "low"}
+{"ticket": "Someone posted our shared team login on a public forum.", "category": "account", "priority": "high"}
+{"ticket": "The app freezes for about ten seconds when I switch tabs, but it recovers.", "category": "technical", "priority": "medium"}
