@@ -144,5 +144,39 @@
 
 \- Known issue: the "I don't know" reply includes a bracketed note without a real source.
 
+## Agent run: tool selection (same question, 3 runs)
 
+\- Question: "I was charged twice on order A-102. What do I do?"
+
+\- Run 1: get\_order only. Answer had no policy details.
+
+\- Run 2: search\_docs only. Answer had the right policy but never checked the order.
+
+\- Run 3 (after instruction change to require both): search\_docs only. The instruction was ignored.
+
+\- Finding: llama3.2:3b does not reliably follow tool-use instructions. Tool choice needs enforcing in code.
+
+
+
+
+\## Agent run: order lookup enforced in code
+
+\- Question: "I was charged twice on order A-102. What do I do?"
+
+\- Pre-step: get\_order(A-102) runs in code, always.
+
+\- Model step: search\_docs, then a final answer with the billing email and order number.
+
+\- Works: correct action, correct contact.
+
+\- Error: gives the general 5-7 day timeline, not the duplicate-charge timeline (usually two business days).
+
+\- Decision: keep the order lookup in code, because the model skipped it in earlier runs.
+
+
+\## Agent refusal check
+
+\- Question: "Can you tell me the weather in Paris?"
+
+\- Result: "Don't know", no invented answer, no tool calls.
 

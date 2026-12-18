@@ -1,0 +1,6 @@
+{
+  "A-101": {"customer": "jane@example.com", "status": "delivered", "total": 49.99, "charged_twice": false},
+  "A-102": {"customer": "mark@example.com", "status": "shipped", "total": 120.00, "charged_twice": true},
+  "A-103": {"customer": "lee@example.com", "status": "processing", "total": 35.50, "charged_twice": false},
+  "A-104": {"customer": "sara@example.com", "status": "cancelled", "total": 80.00, "charged_twice": false}
+}
