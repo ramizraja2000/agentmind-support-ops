@@ -4,6 +4,7 @@ import re
 from openai import OpenAI
 
 from support_ops.approval import request_refund
+from support_ops.guardrails import BLOCKED_REPLIES, check_message
 from support_ops.search import search
 from support_ops.tools import get_order
 
@@ -30,15 +31,16 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "request_refund",
-            "description": "Request a refund for an order. Small valid refunds are approved automatically; larger ones wait for a person. Use only when the customer asks for a refund and gives an order ID and a reason.",
+            "description": "Request a refund. Use only when the customer asks for a refund, gives an order ID, and states the amount they want back.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "order_id": {"type": "string"},
                     "amount": {"type": "number"},
                     "reason": {"type": "string"},
+                    "amount_stated_by_customer": {"type": "boolean"},
                 },
-                "required": ["order_id", "amount", "reason"],
+                "required": ["order_id", "amount", "reason", "amount_stated_by_customer"],
             },
         },
     },
@@ -47,7 +49,7 @@ TOOLS = [
 INSTRUCTIONS = """You are a support assistant. Use the tools to find facts before answering.
 - Call search_docs only for questions about refunds, account security, plans, billing, or what the customer should do.
 - Do not call search_docs for order status, order location, or questions outside our business such as weather.
-- Call request_refund only when the customer asks for a refund and the order details confirm the order exists. Always include the customer's reason.
+- Call request_refund only when the customer asks for a refund and states the amount. Set amount_stated_by_customer to true only if the customer gave the amount in their own message.
 - Answer only from the order details and document excerpts you are given. If they do not answer the question, say you don't know.
 - If order details say no order was found, tell the customer the order could not be found and ask them to check the ID.
 - When you have enough information, reply with a short final answer and no tool call."""
@@ -64,6 +66,8 @@ def run_tool(name: str, arguments: dict) -> tuple[str, str | None]:
         reason = str(arguments.get("reason", "")).strip()
         if not reason:
             return json.dumps({"error": "A reason is required. Ask the customer why they want a refund."}), None
+        if arguments.get("amount_stated_by_customer") is not True:
+            return json.dumps({"error": "Ask the customer how much they want refunded before requesting a refund."}), None
         req = request_refund(arguments["order_id"], float(arguments["amount"]), reason)
         customer_message = {
             "auto_approved": "Your refund request has been approved.",
@@ -77,6 +81,13 @@ def run_tool(name: str, arguments: dict) -> tuple[str, str | None]:
 
 def run_agent(question: str, verbose: bool = True) -> tuple[str, list[str]]:
     """Return the final answer and the names of the tools that were called, in order."""
+    # Guardrails run first: a blocked message never reaches the model or any tool.
+    blocked_reason = check_message(question)
+    if blocked_reason:
+        if verbose:
+            print(f"  blocked: {blocked_reason}")
+        return BLOCKED_REPLIES[blocked_reason], []
+
     tools_used: list[str] = []
     outcome_message: str | None = None
     messages = [

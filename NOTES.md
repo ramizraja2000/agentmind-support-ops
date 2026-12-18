@@ -159,6 +159,7 @@
 
 
 
+
 \## Agent run: order lookup enforced in code
 
 \- Question: "I was charged twice on order A-102. What do I do?"
@@ -172,6 +173,7 @@
 \- Error: gives the general 5-7 day timeline, not the duplicate-charge timeline (usually two business days).
 
 \- Decision: keep the order lookup in code, because the model skipped it in earlier runs.
+
 
 
 \## Agent refusal check
@@ -257,4 +259,14 @@
 &#x20; 2. The reason can be filled in from the question text, so a weak reason is accepted. Needs a stricter reason check.
 
 &#x20; 3. Approved refunds are recorded but no person-facing approval screen exists yet. decide() is callable only from Python.
+
+
+
+\## Guardrail and agent check
+
+\- Injection message blocked before model or tools. Correct.
+
+\- Problem: the model invented a 120-dollar refund for "I was charged twice", which the customer did not state.
+
+\- Decision: refund amounts must come from the customer, enforced in code.
 
