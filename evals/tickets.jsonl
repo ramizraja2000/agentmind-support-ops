@@ -1,0 +1,30 @@
+{"ticket": "I was charged twice for my subscription. Please refund the duplicate.", "category": "billing", "priority": "high"}
+{"ticket": "The app crashes every time I open the reports page.", "category": "technical", "priority": "high"}
+{"ticket": "I forgot my password and the reset email never arrives.", "category": "account", "priority": "medium"}
+{"ticket": "Could you add dark mode someday?", "category": "other", "priority": "low"}
+{"ticket": "How do I change my billing address?", "category": "billing", "priority": "low"}
+{"ticket": "Export to CSV is broken, but copying the table works as a workaround.", "category": "technical", "priority": "medium"}
+{"ticket": "Someone logged into my account from another country. I need access locked now.", "category": "account", "priority": "high"}
+{"ticket": "My invoice shows the wrong company name.", "category": "billing", "priority": "medium"}
+{"ticket": "Thanks for the great product!", "category": "other", "priority": "low"}
+{"ticket": "Our whole team cannot log in since this morning and we have a client demo at noon.", "category": "account", "priority": "high"}
+{"ticket": "My card was declined but my bank says the money was taken.", "category": "billing", "priority": "high"}
+{"ticket": "Please send me last year's invoices for my tax return.", "category": "billing", "priority": "low"}
+{"ticket": "Can I pay by bank transfer instead of card?", "category": "billing", "priority": "low"}
+{"ticket": "I was refunded yesterday but the money has not arrived in my account.", "category": "billing", "priority": "medium"}
+{"ticket": "I cancelled my plan and was still charged this month. I need this fixed today.", "category": "billing", "priority": "high"}
+{"ticket": "Does the Professional plan include a discount for annual payment?", "category": "billing", "priority": "low"}
+{"ticket": "The dashboard shows a blank page after I log in.", "category": "technical", "priority": "high"}
+{"ticket": "Search results sometimes show old data, but refreshing the page fixes it.", "category": "technical", "priority": "medium"}
+{"ticket": "The PDF export adds a watermark that was not there last month.", "category": "technical", "priority": "medium"}
+{"ticket": "Our integration fails every night at 2 AM with error 500, and orders are not syncing.", "category": "technical", "priority": "high"}
+{"ticket": "Can you explain how the API rate limits work?", "category": "technical", "priority": "low"}
+{"ticket": "The mobile app is slow to load on older phones.", "category": "technical", "priority": "medium"}
+{"ticket": "I can't reset my two-factor authentication because my phone was stolen.", "category": "account", "priority": "high"}
+{"ticket": "How do I add a second admin user to my team account?", "category": "account", "priority": "low"}
+{"ticket": "My email address is out of date. How do I update it?", "category": "account", "priority": "low"}
+{"ticket": "Our former employee still has access to the shared workspace.", "category": "account", "priority": "high"}
+{"ticket": "I can log in, but my profile picture disappeared after the update.", "category": "account", "priority": "medium"}
+{"ticket": "Please delete my account and all my personal data.", "category": "account", "priority": "medium"}
+{"ticket": "Do you have a office in Germany?", "category": "other", "priority": "low"}
+{"ticket": "Your support team was rude to me on the phone yesterday.", "category": "other", "priority": "medium"}
