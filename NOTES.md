@@ -1,0 +1,120 @@
+\# AgentMind Support Ops: Experiment Log
+
+
+
+\## Setup
+
+\- Model: llama3.2:3b, running locally with Ollama (free, no API cost)
+
+\- Task: classify support tickets into a category and a priority
+
+\- Labels: 30 tickets in evals/tickets.jsonl, written before running the model
+
+
+
+\## Run 1: baseline, first 10 tickets
+
+\- Rule: medium = "a feature is broken but there is a workaround"
+
+\- Category accuracy: 100%
+
+\- Priority accuracy: 80%
+
+\- Misses: two password/invoice tickets rated low instead of medium
+
+
+
+\## Run 2: same setup, showing misses
+
+\- Same results as run 1. Added the printout of each miss.
+
+
+
+\## Run 3: changed the medium rule
+
+\- New medium rule: "a problem stops one task or gives wrong information, but the customer has a way forward or can wait"
+
+\- Category accuracy: 90%
+
+\- Priority accuracy: 90%
+
+\- Misses: "How do I change my billing address?" classified as account, not billing
+
+\- Run 3b (repeat, no changes): identical results, so the model is consistent on this set
+
+
+
+\## Decision: billing address
+
+\- Added "billing address and payment details" to the billing category.
+
+\- Reason: the category definitions should cover it explicitly, not by guess.
+
+
+
+\## Run 4: 30 tickets (10 original + 20 new), rules frozen
+
+\- Category accuracy: 87%
+
+\- Priority accuracy: 73%
+
+\- Result to report. The first 10 were used for tuning, so this is the honest number.
+
+\- Failure patterns:
+
+&#x20; 1. Security and money-loss tickets rated medium or low (card declined, two-factor reset after theft, former employee still has access)
+
+&#x20; 2. Routine requests rated medium (change billing address, add admin user)
+
+&#x20; 3. Dashboard-after-login error classified as account, not technical
+
+&#x20; 4. Off-topic and complaint tickets classified as account instead of other
+
+
+
+\## Run 5: add security rule to high priority
+
+\- Change: high now also covers "any security risk such as stolen credentials or unauthorized access"
+
+\- Category accuracy: (fill in)
+
+\- Priority accuracy: (fill in)
+
+\- Compare with run 4: (what improved, what got worse)
+
+
+
+\## Next
+
+\- Write 15 holdout tickets with labels before any further changes.
+
+\- Run the final version on the holdout set once. Report that score.
+
+## Run 5 result: failed experiment, reverted
+
+\- Change: high priority also covers security risks (stolen credentials, unauthorized access)
+
+\- Category accuracy: 80% (down from 87%)
+
+\- Priority accuracy: 63% (down from 73%)
+
+\- The security tickets were not fixed. Two-factor reset and former-employee access still rated medium.
+
+\- New misses: "Export to CSV is broken" classified as other; "Thanks for the great product" classified as account (correct in run 4).
+
+\- Decision: reverted to the run 4 rule. Run 4 stays the baseline.
+
+\- Lesson: one added line changed the output on tickets unrelated to security. Small prompt edits move the results in ways you can't predict from the wording alone.
+
+## Run 7: final holdout test (15 tickets, unseen during tuning)
+
+\- Labels committed before evaluation (git commit 26ea0f0)
+
+\- Category accuracy: 93%
+
+\- Priority accuracy: 87%
+
+\- Misses: downgrade charge rated medium (labeled high); training question labeled account (labeled other); chart colors rated medium (labeled low)
+
+\- Sample is small (15): one ticket is about 7 percentage points, so treat the numbers as indicative, not precise.
+
