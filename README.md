@@ -42,7 +42,7 @@ All numbers come from logged runs in `results/`. Each one is labeled as a develo
 
 | Retrieval, hybrid search | 20 questions | 60% correct at top 1, 90% in top 3 | Development, rejected |
 
-| Agent tool use | 10 cases | 10 of 10 tools correct, 10 of 10 answers correct | Development, after instruction fixes |
+| Agent tool use | 10 cases | 10 of 10 tools correct, 10 of 10 answers correct | Development only (tuned on these cases, not a test score) |
 
 | Agent with single lookup | 10 cases | 7 of 10 answers correct | Development, after removing repeat lookups |
 
