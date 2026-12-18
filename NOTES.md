@@ -134,3 +134,15 @@
 
 \- Decision: use vector search as the default.
 
+
+
+\## Answer module check (2 questions)
+
+\- "how do I get my money back": grounded answer with correct citation \[refund-policy.md > How to request a refund]
+
+\- "what is the weather in Paris": "I don't know", no invented answer
+
+\- Known issue: the "I don't know" reply includes a bracketed note without a real source.
+
+
+
