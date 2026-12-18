@@ -292,3 +292,15 @@
 
 \- search\_help\_docs("how do I get my money back") returned two sections. Same ranking as local search, so the weak top result is the known vector-search behavior, not a new fault. OK.
 
+
+
+
+
+\## Docker check
+
+\- docker compose up --build: image built, container started on port 8000.
+
+\- Ollama reached from the container via host.docker.internal (config read from OLLAMA\_BASE\_URL).
+
+\- POST /ask from the container returned 200, correct answer, tools\_used \["get\_order", "search\_docs"]. Same result as the local run.
+
