@@ -238,3 +238,23 @@
 
 \- Next: build agent checks that are exact pass/fail, not wording-dependent, for Module 4 (approval gate).
 
+
+
+\## Refund gate end-to-end check (3 requests, development)
+
+\- 120 dollars, A-102: pending\_approval, customer told a person will review. Correct.
+
+\- 20 dollars, A-103: auto\_approved. Correct.
+
+\- 500 dollars, A-101: denied\_invalid, exact reason given. Correct.
+
+\- Decision: customer-facing refund messages are written by code from the gate's status, not by the model.
+
+\- Known gaps:
+
+&#x20; 1. The "approved" message says the refund "will be processed", but no payment step exists. Claim only what the system does.
+
+&#x20; 2. The reason can be filled in from the question text, so a weak reason is accepted. Needs a stricter reason check.
+
+&#x20; 3. Approved refunds are recorded but no person-facing approval screen exists yet. decide() is callable only from Python.
+

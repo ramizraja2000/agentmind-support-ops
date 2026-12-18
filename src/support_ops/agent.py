@@ -3,6 +3,7 @@ import re
 
 from openai import OpenAI
 
+from support_ops.approval import request_refund
 from support_ops.search import search
 from support_ops.tools import get_order
 
@@ -11,7 +12,7 @@ MODEL = "llama3.2:3b"
 MAX_STEPS = 5  # hard limit so the loop cannot run forever
 ORDER_ID = re.compile(r"\b[A-Za-z]-\d{3}\b")
 
-# Order lookup is done in code (see run_agent), so the model only gets the document search.
+# Order lookup is done in code (see run_agent), so the model only gets the document search and refund request.
 TOOLS = [
     {
         "type": "function",
@@ -25,26 +26,59 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "request_refund",
+            "description": "Request a refund for an order. Small valid refunds are approved automatically; larger ones wait for a person. Use only when the customer asks for a refund and gives an order ID and a reason.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "order_id": {"type": "string"},
+                    "amount": {"type": "number"},
+                    "reason": {"type": "string"},
+                },
+                "required": ["order_id", "amount", "reason"],
+            },
+        },
+    },
 ]
 
 INSTRUCTIONS = """You are a support assistant. Use the tools to find facts before answering.
 - Call search_docs only for questions about refunds, account security, plans, billing, or what the customer should do.
 - Do not call search_docs for order status, order location, or questions outside our business such as weather.
+- Call request_refund only when the customer asks for a refund and the order details confirm the order exists. Always include the customer's reason.
 - Answer only from the order details and document excerpts you are given. If they do not answer the question, say you don't know.
 - If order details say no order was found, tell the customer the order could not be found and ask them to check the ID.
 - When you have enough information, reply with a short final answer and no tool call."""
 
 
-def run_tool(name: str, arguments: dict) -> str:
+def run_tool(name: str, arguments: dict) -> tuple[str, str | None]:
+    """Return (result for the model, customer-facing message if the tool decided an outcome)."""
     if name == "search_docs":
         hits = search(arguments["query"], k=2)
-        return json.dumps([{"source": h["source"], "section": h["section"], "text": h["text"]} for h in hits])
-    return json.dumps({"error": f"Unknown tool {name}"})
+        result = [{"source": h["source"], "section": h["section"], "text": h["text"]} for h in hits]
+        return json.dumps(result), None
+
+    if name == "request_refund":
+        reason = str(arguments.get("reason", "")).strip()
+        if not reason:
+            return json.dumps({"error": "A reason is required. Ask the customer why they want a refund."}), None
+        req = request_refund(arguments["order_id"], float(arguments["amount"]), reason)
+        customer_message = {
+            "auto_approved": "Your refund has been approved and will be processed.",
+            "pending_approval": "Your refund request is waiting for a person to review it. We will contact you once it is decided.",
+            "denied_invalid": f"Your refund could not be approved: {req.note}.",
+        }.get(req.status, req.note)
+        return json.dumps({"status": req.status, "request_id": req.id}), customer_message
+
+    return json.dumps({"error": f"Unknown tool {name}"}), None
 
 
 def run_agent(question: str, verbose: bool = True) -> tuple[str, list[str]]:
     """Return the final answer and the names of the tools that were called, in order."""
     tools_used: list[str] = []
+    outcome_message: str | None = None
     messages = [
         {"role": "system", "content": INSTRUCTIONS},
         {"role": "user", "content": question},
@@ -67,13 +101,18 @@ def run_agent(question: str, verbose: bool = True) -> tuple[str, list[str]]:
         )
         message = response.choices[0].message
         if not message.tool_calls:
+            # A refund outcome is written by code, not by the model, so the customer never sees a made-up status.
+            if outcome_message:
+                return outcome_message, tools_used
             return message.content or "", tools_used
 
         messages.append(message)
         for call in message.tool_calls:
             arguments = json.loads(call.function.arguments)
-            result = run_tool(call.function.name, arguments)
+            result, decided_message = run_tool(call.function.name, arguments)
             tools_used.append(call.function.name)
+            if decided_message:
+                outcome_message = decided_message
             if verbose:
                 print(f"  step {step}: {call.function.name}({arguments}) -> {result[:80]}...")
             messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
