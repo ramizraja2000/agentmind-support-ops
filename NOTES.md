@@ -270,3 +270,13 @@
 
 \- Decision: refund amounts must come from the customer, enforced in code.
 
+
+
+\## FastAPI endpoint check
+
+\- POST /ask with "I was charged twice on order A-102. What do I do?"
+
+\- Response: 200, correct answer with billing@example.com, tools\_used \["get\_order", "search\_docs"].
+
+\- Same behavior as the command-line agent, so the web layer adds no changes to answers.
+
