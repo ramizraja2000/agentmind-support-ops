@@ -304,3 +304,17 @@
 
 \- POST /ask from the container returned 200, correct answer, tools\_used \["get\_order", "search\_docs"]. Same result as the local run.
 
+
+
+\## LangGraph version vs plain agent
+
+\- Same question tests (order A-102 charged twice; weather in Paris) gave the same answers and tool calls in both versions.
+
+\- Plain loop: one function, a for-loop with a step counter. Easy to read, harder to pause mid-run or inspect state.
+
+\- LangGraph version: explicit nodes (guard, lookup, model, tools, finish) and edges. Each step is visible, state is typed, and an approval pause could be added as a node.
+
+\- Trade-off: more code and a dependency on LangGraph's API. The graph version is not more accurate here.
+
+\- Known: the graph code relies on a finish condition that is hard to read. Simplify if it changes.
+
