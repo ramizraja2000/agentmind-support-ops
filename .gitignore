@@ -11,3 +11,4 @@ wheels/
 .env
 qdrant_store/
 data/refund_requests.json
+mem0_store/
