@@ -318,3 +318,17 @@
 
 \- Known: the graph code relies on a finish condition that is hard to read. Simplify if it changes.
 
+
+
+\## Mem0 check (customer memory)
+
+\- Stored and recalled preferences for a customer across separate runs. Works.
+
+\- Mem0 rewrites facts in its own words, and stores near-duplicates.
+
+\- Limit: recall returns several overlapping memories for one customer. Mem0 does not merge them on its own.
+
+\- Decision: memory only shapes the wording of replies, never the refund decision.
+
+
+
