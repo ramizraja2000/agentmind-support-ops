@@ -32,7 +32,7 @@ github.com/ramizraja2000/agentmind-support-ops
 
 Notes:
 
-\- The model runs locally through Ollama, which speaks the OpenAI API format. Describe it as "OpenAI-compatible API," not as calls to OpenAI.
+\- The model runs locally through Ollama, which speaks the OpenAI API format. The project does not call OpenAI's hosted service.
 
 \- Interviewers may ask about the development-versus-test distinction. The 10-of-10 agent result was tuned on the same cases, so the resume uses the 7-of-10 figure.
 
