@@ -346,3 +346,19 @@
 
 \- Known behavior: weather question still triggers search\_docs.
 
+
+
+\## Multi-agent baseline (10 cases, same tests as single agent)
+
+\- Tool selection: 5/10 (50%). Answer content: 3/10 (30%).
+
+\- Single agent final code: 7/10 answer content.
+
+\- Main failure: the planner routes most questions to "other", so the policy specialist never searches the documents. The model then answers from general knowledge.
+
+\- Some answers are plausible but ungrounded (invoice steps, two-factor steps). This is the risky failure for a support system.
+
+\- Decision: keep the single agent as the working version. Multi-agent is documented as tested and rejected for this model and scope.
+
+\- Possible next step, if pursued: replace the LLM planner with deterministic routing in code (order IDs go to the order path, refund keywords go to the refund path, everything else goes to search\_docs). That's the same lesson as the order lookup: enforce routing in code.
+
