@@ -1,174 +1,122 @@
-\# AgentMind Support Ops
+# AgentMind Support Ops
 
+A support assistant that answers customer questions from company documents, looks up orders, requests refunds under an approval rule, remembers customer preferences, and blocks unsafe messages. It runs on a free local model (Ollama, llama3.2:3b), so no API costs and no customer data leaves the machine.
 
+It is exposed three ways: as a command-line agent, as a web API (FastAPI), and as a tool server (MCP). It runs in Docker with one command.
 
-A support assistant that answers customer questions from company documents, looks up orders, requests refunds under an approval rule, and blocks unsafe messages. It runs on a free local model (Ollama, llama3.2:3b), so no API costs and no customer data leaves the machine.
+## What it does
 
+- **Classifies tickets** by category and priority, with validated JSON output.
+- **Answers from documents** with citations to the source file and section, and says "I don't know" when the documents don't cover the question.
+- **Runs an agent** that searches the documents and requests refunds, with a step limit and an order lookup enforced in code. A LangGraph version does the same job as an explicit graph.
+- **Gates refunds** with rules in Python, not in the prompt: refunds up to 100 dollars are approved automatically, larger ones wait for a person, and invalid amounts are denied. Refunds require the customer to state the amount.
+- **Blocks unsafe messages** before any model call: prompt injection, card numbers, and passwords.
+- **Remembers customer preferences** with Mem0. Preferences only shape the wording of replies; they never change a refund decision.
+- **Serves the agent** through a FastAPI web API with `/ask`, `/classify`, and `/health`.
+- **Exposes tools** through an MCP server with `lookup_order` and `search_help_docs`.
+- **Runs in Docker** with a Dockerfile and compose file.
 
+## Results
 
-\## What it does
-
-
-
-\- \*\*Classifies tickets\*\* by category and priority, with validated JSON output (Module 1).
-
-\- \*\*Answers from documents\*\* with citations to the source file and section, and says "I don't know" when the documents don't cover the question (Module 2).
-
-\- \*\*Runs an agent\*\* that searches the documents and requests refunds, with a step limit and an order lookup enforced in code (Module 3).
-
-\- \*\*Gates refunds\*\* with rules in Python, not in the prompt: refunds up to 100 dollars are approved automatically, larger ones wait for a person, and invalid amounts are denied (Module 4).
-
-\- \*\*Blocks unsafe messages\*\* before any model call: prompt injection and card numbers or passwords (Module 4).
-
-
-
-\## Results
-
-
-
-All numbers come from logged runs in `results/`. Each one is labeled as a development score (used while tuning) or a test score (untouched).
-
-
+All numbers come from logged runs in `results/`. Each is labeled as a development score (used while tuning) or a test score (untouched).
 
 | Area | Set | Result | Type |
-
 |---|---|---|---|
-
 | Ticket classification | 30 tickets | 87% category, 73% priority | Development |
-
 | Ticket classification | 15 held-out tickets | 93% category, 87% priority | Test (labels committed before the run) |
-
 | Retrieval, vector search | 20 questions | 85% correct at top 1, 100% in top 3 | Development |
-
 | Retrieval, hybrid search | 20 questions | 60% correct at top 1, 90% in top 3 | Development, rejected |
-
-| Agent tool use | 10 cases | 10 of 10 tools correct, 10 of 10 answers correct | Development only (tuned on these cases, not a test score) |
-
-| Agent with single lookup | 10 cases | 7 of 10 answers correct | Development, after removing repeat lookups |
-
+| Agent, single version | 10 cases | 7 of 10 answers correct | Development, final code |
+| Agent, earlier tuned version | 10 cases | 10 of 10 tools and answers | Development only; tuned on these cases, not a test score |
+| Multi-agent (LLM planner) | 10 cases | 5 of 10 tools, 3 of 10 answers | Development, rejected |
 | Refund gate | 3 requests | 3 of 3 outcomes correct | Manual check |
-
 | Guardrails | 5 unit tests | All pass | Unit tests |
+| MCP tools | 2 tools | Both return correct results | Manual check in MCP Inspector |
+| FastAPI endpoint | `/ask` | Correct answer, same locally and in Docker | Manual check |
 
+The 10 of 10 agent result came after instruction changes made while looking at these same cases. The 7 of 10 result is the honest figure for the current single agent.
 
+## What we learned
 
-The agent's 10 of 10 result came after instruction changes made while looking at these same cases, so it is not a test score. The 7 of 10 result, on the final code with repeat lookups removed, is the honest figure for the current version.
+- **Hybrid search was worse here.** Keyword matching on common words put the wrong sections first. Vector search is the default.
+- **Small models ignore tool-use rules.** The 3B model skipped lookups and repeated them. Enforcing the order lookup in code fixed the problem.
+- **Rules that matter go in code.** Refund limits, order lookup, routing, and guardrails are Python checks, because the prompt alone didn't hold.
+- **An LLM planner failed for multi-agent.** With a small model, the planner sent most questions to the wrong specialist, and answers became plausible but ungrounded. The single agent stayed as the working version.
+- **Changing a rule can make other results worse.** A security line added to the high-priority rule lowered priority accuracy from 73% to 63%, so it was reverted.
+- **Test wording can be too strict.** Some agent failures were correct answers phrased differently. Tests were changed to check meaning, and the change is disclosed.
 
+## Known limitations
 
+- Approved refunds are recorded but no payment is made.
+- A refund reason can be taken from the question text.
+- Test sets are small: 30, 15, 20, and 10 items. One item changes a score by 5 to 10 points.
+- Some answers have small factual errors, such as a general refund timeline given for a duplicate charge.
+- The weather question still triggers a document search, though the answer is a correct refusal.
+- Mem0 stores near-duplicate preferences and does not merge them.
+- The customer's name in a reply can come from the email address, not from memory.
+- The model is small and local. A larger model may score higher.
+- There is no approval screen; approval is a Python function.
+- The OpenAI API is never called. The code is OpenAI-compatible and runs on Ollama.
 
-\## What we learned
+## Setup
 
+Option 1: run on your PC
 
-
-\- \*\*Hybrid search was worse here.\*\* Keyword matching on common words like "monthly" and "back" put the wrong sections first. Vector search was chosen as the default.
-
-\- \*\*Small models ignore tool-use rules.\*\* The 3B model skipped the order lookup and repeated it, and it sometimes ignored instructions about when to search. The fix that worked was enforcing the order lookup in code.
-
-\- \*\*Rules that matter go in code.\*\* The refund limit, the order lookup, and the guardrails are Python checks, because the prompt alone didn't hold.
-
-\- \*\*Changing a rule can make other results worse.\*\* Adding a security line to the high-priority definition lowered priority accuracy from 73% to 63%, so it was reverted and logged.
-
-\- \*\*Test wording can be too strict.\*\* Two agent test failures were correct answers phrased differently. The tests were adjusted to check meaning, and that change is disclosed.
-
-
-
-\## Known limitations
-
-
-
-\- The approved refund message says the request was approved. No payment step exists in this project, so no money moves.
-
-\- A refund reason can be taken from the question text, so a weak reason is accepted.
-
-\- Test sets are small: 30, 15, 20, and 10 items. One item changes a score by 5 to 10 points.
-
-\- The agent's answers can be worded differently from the expected text. Tests check for meaning, not exact phrases.
-
-\- Some agent answers have small factual errors, such as a general refund timeline given for a duplicate charge.
-
-\- The model is small and runs locally. A larger model may score higher on the same tests.
-
-\- Approval is a Python function. There is no approval screen or user interface yet.
-
-
-
-\## Setup
-
-
-
-1\. Install \[Ollama](https://ollama.com) and pull the models:
-
-
+1. Install [Ollama](https://ollama.com) and pull the models:
 
 ollama pull llama3.2:3b
-
 ollama pull nomic-embed-text
 
-
-
-2\. Install dependencies with \[uv](https://docs.astral.sh/uv/):
-
-
+2. Install dependencies with [uv](https://docs.astral.sh/uv/):
 
 uv sync
 
+3. Build the document index:
 
+uv run python -m support_ops.ingest
 
-3\. Build the document index:
-
-
-
-uv run python -m support\_ops.ingest
-
-
-
-4\. Run the tests (no model needed):
-
-
+4. Run the tests (no model needed):
 
 uv run pytest
 
+5. Try the agent:
+
+uv run python -m support_ops.agent "I was charged twice on order A-102. What do I do?"
+
+6. Start the web API:
+
+uv run uvicorn support_ops.api:app --reload
+
+Then open http://127.0.0.1:8000/docs.
+7. Start the MCP server (tools only, for an MCP client or the MCP Inspector):
+
+uv run python -m support_ops.mcp_server
 
 
-5\. Try the agent:
+Option 2: run in Docker
 
+1. Keep Ollama running on your PC with the models pulled.
+2. Start the app:
 
+docker compose up --build
 
-uv run python -m support\_ops.agent "I was charged twice on order A-102. What do I do?"
+3. Open http://localhost:8000/docs.
 
+## Project layout
 
+- `src/support_ops/` the code: classification, chunking, ingestion, search, hybrid search, answers, tools, approval, guardrails, the agent, the LangGraph agent, memory, the multi-agent version, the API, the MCP server, and shared config
+- `evals/` labeled test sets and runners
+- `results/` saved output of every run
+- `data/` sample documents and fake orders
+- `tests/` unit tests for schemas, approval, and guardrails
+- `NOTES.md` experiment log, including failed runs
+- `PROGRESS.md` project summary
+- `Dockerfile` and `docker-compose.yml` container setup
 
+## Next steps
 
-
-\## Project layout
-
-
-
-\- `src/support\_ops/` the code: classification, chunking, ingestion, search, hybrid search, answers, tools, approval, guardrails, and the agent
-
-\- `evals/` labeled test sets and runners
-
-\- `results/` saved output of every run
-
-\- `data/` sample documents and fake orders
-
-\- `tests/` unit tests for schemas, approval, and guardrails
-
-\- `NOTES.md` experiment log, including failed runs
-
-
-
-\## Next steps
-
-
-
-\- Use a larger local model and rerun the same tests
-
-\- Write a held-out agent test set and run it once
-
-\- Add a payment step, or keep refunds as requests only
-
-\- Stricter refund reasons, taken from the customer rather than the question
-
-\- An approval screen for a person to review pending refunds
-
+- Test a larger local model on the same test cases
+- Add a payment step, or keep refunds as requests only
+- Stricter refund reasons, taken from the customer rather than the question
+- An approval screen for a person to review pending refunds
+- Deterministic routing in code, if multi-agent is pursued again
