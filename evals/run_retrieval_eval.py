@@ -27,6 +27,12 @@ def main() -> None:
     evaluate("vector", vector_search, rows)
     evaluate("hybrid", hybrid_search, rows)
 
+    print("\nMisses (vector, top 1):")
+    for row in rows:
+        results = vector_search(row["question"], k=3)
+        if not hit_at(results, row, 1):
+            print(f"  - {row['question']} -> expected {row['section']}, got {results[0]['section']}")
+
     print("\nMisses (hybrid, top 3):")
     for row in rows:
         results = hybrid_search(row["question"], k=3)
