@@ -332,3 +332,17 @@
 
 
 
+
+
+\## Agent with memory (customer preferences)
+
+\- Question with email mark@example.com and a weather question.
+
+\- Stored preferences recalled and shown to the model as wording context only.
+
+\- Reply addressed the customer by a name taken from the email address, not from memory. Noted as a limit.
+
+\- Refund gate unchanged. No refund requested.
+
+\- Known behavior: weather question still triggers search\_docs.
+

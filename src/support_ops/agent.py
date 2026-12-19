@@ -6,6 +6,7 @@ from openai import OpenAI
 from support_ops.approval import request_refund
 from support_ops.config import CHAT_MODEL, OLLAMA_BASE_URL
 from support_ops.guardrails import BLOCKED_REPLIES, check_message
+from support_ops.memory import recall
 from support_ops.search import search
 from support_ops.tools import get_order
 
@@ -13,6 +14,7 @@ client = OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
 MODEL = CHAT_MODEL
 MAX_STEPS = 5  # hard limit so the loop cannot run forever
 ORDER_ID = re.compile(r"\b[A-Za-z]-\d{3}\b")
+EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b")
 
 # Order lookup is done in code (see run_agent), so the model only gets the document search and refund request.
 TOOLS = [
@@ -80,6 +82,15 @@ def run_tool(name: str, arguments: dict) -> tuple[str, str | None]:
     return json.dumps({"error": f"Unknown tool {name}"}), None
 
 
+def customer_preferences(question: str) -> list[str]:
+    """Stored preferences for the customer named in the question, used only to shape wording."""
+    emails = {m.group(0).lower() for m in EMAIL.finditer(question)}
+    prefs: list[str] = []
+    for email in sorted(emails):
+        prefs.extend(recall(email, "how should we contact and support this customer", limit=3))
+    return prefs
+
+
 def run_agent(question: str, verbose: bool = True) -> tuple[str, list[str]]:
     """Return the final answer and the names of the tools that were called, in order."""
     # Guardrails run first: a blocked message never reaches the model or any tool.
@@ -95,6 +106,17 @@ def run_agent(question: str, verbose: bool = True) -> tuple[str, list[str]]:
         {"role": "system", "content": INSTRUCTIONS},
         {"role": "user", "content": question},
     ]
+
+    # Memory shapes wording only. It is shown to the model as context and never used by the refund gate.
+    prefs = customer_preferences(question)
+    if prefs:
+        if verbose:
+            print(f"  memory: {prefs}")
+        messages.append({
+            "role": "user",
+            "content": "Known preferences for this customer (use them only to choose how to word the reply): "
+                       + "; ".join(prefs),
+        })
 
     # Enforced in code: every order ID in the question is looked up exactly once.
     for order_id in sorted({m.group(0).upper() for m in ORDER_ID.finditer(question)}):
